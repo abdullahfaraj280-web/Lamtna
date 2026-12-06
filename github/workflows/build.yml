@@ -14,10 +14,6 @@ jobs:
           flutter-version: '3.19.0'
           channel: 'stable'
       - run: flutter create . --project-name lamtna --org com.lamtna
-      - name: Fix Android SDK Version
-        run: |
-          sed -i 's/compileSdk.*/compileSdk = 34/' android/app/build.gradle
-          sed -i 's/targetSdk.*/targetSdk = 34/' android/app/build.gradle
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
