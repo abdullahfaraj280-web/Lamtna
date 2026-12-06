@@ -17,13 +17,10 @@ jobs:
           channel: 'stable'
       - run: flutter create . --project-name lamtna --org com.lamtna
       - run: flutter pub get
-      - run: flutter build apk --debug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-release
-          path: build/app/outputs/flutter-apk/app-debug.apk
+      - name: Build Debug APK
+        run: flutter build apk --debug
       - name: Upload APK to Release
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: v1.0
+          tag_name: v1.2
           files: build/app/outputs/flutter-apk/app-debug.apk
