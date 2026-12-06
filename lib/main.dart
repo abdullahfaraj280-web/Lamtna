@@ -44,6 +44,7 @@ class _HostScreenState extends State<HostScreen> {
   String _ipAddress = "جاري التحميل...";
   String _roomCode = "A1B2";
   bool _isServerRunning = false;
+  String _errorMessage = "";
 
   @override
   void initState() {
@@ -52,8 +53,13 @@ class _HostScreenState extends State<HostScreen> {
   }
 
   void _startServer() async {
+    setState(() {
+      _ipAddress = "جاري التحميل...";
+      _isServerRunning = false;
+      _errorMessage = "";
+    });
+
     try {
-      // جلب الـ IP من النظام مباشرة بدون مكتبات خارجية
       final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLinkLocal: true);
       if (interfaces.isNotEmpty) {
         setState(() { _ipAddress = interfaces.first.addresses.first.address; });
@@ -62,15 +68,19 @@ class _HostScreenState extends State<HostScreen> {
       setState(() { _ipAddress = "تعذر جلب الـ IP"; });
     }
 
-    final router = Router();
-    router.get('/', (Request request) {
-      return Response.ok('مرحباً بك في لعبة لمتنا! السيرفر يعمل.');
-    });
+    try {
+      final router = Router();
+      router.get('/', (Request request) {
+        return Response.ok('مرحباً بك في لعبة لمتنا! السيرفر يعمل.');
+      });
 
-    final handler = const Pipeline().addHandler(router.call);
-    await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080);
-
-    setState(() { _isServerRunning = true; });
+      final handler = const Pipeline().addHandler(router.call);
+      await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080);
+      
+      setState(() { _isServerRunning = true; });
+    } catch (e) {
+      setState(() { _errorMessage = "خطأ: $e"; });
+    }
   }
 
   @override
@@ -101,11 +111,30 @@ class _HostScreenState extends State<HostScreen> {
                   version: QrVersions.auto,
                   size: 250.0,
                 ),
-              ),
+              )
+            else
+              const CircularProgressIndicator(color: Color(0xFFF06623)),
             const SizedBox(height: 20),
             Text('الـ IP: $_ipAddress', style: const TextStyle(fontSize: 18)),
             Text('كود الروم: $_roomCode', style: const TextStyle(fontSize: 18, color: Color(0xFF00A896))),
-            const SizedBox(height: 40),
+            
+            if (_errorMessage.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text(_errorMessage, style: const TextStyle(color: Colors.red, fontSize: 14)),
+              ),
+              
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.grey[800],
+                foregroundColor: Colors.white,
+              ),
+              onPressed: _startServer,
+              icon: const Icon(Icons.refresh),
+              label: const Text('تحديث الـ IP وإعادة التشغيل'),
+            ),
+            const SizedBox(height: 20),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFF06623),
