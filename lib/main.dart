@@ -75,7 +75,8 @@ class _HostScreenState extends State<HostScreen> {
       });
 
       final handler = const Pipeline().addHandler(router.call);
-      await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080);
+      // غيرنا المنفذ إلى 3000
+      await shelf_io.serve(handler, InternetAddress.anyIPv4, 3000);
       
       setState(() { _isServerRunning = true; });
     } catch (e) {
@@ -85,7 +86,8 @@ class _HostScreenState extends State<HostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    String qrData = "http://$_ipAddress:8080?room=$_roomCode";
+    // غيرنا المنفذ إلى 3000
+    String qrData = "http://$_ipAddress:3000?room=$_roomCode";
 
     return Scaffold(
       appBar: AppBar(
