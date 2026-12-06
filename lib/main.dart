@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart' hide Router; // <--- هنا حل المشكلة
+import 'package:flutter/material.dart' hide Router;
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:network_info_plus/network_info_plus.dart';
 import 'dart:io';
 
 void main() {
@@ -19,11 +18,11 @@ class LamtnaApp extends StatelessWidget {
       title: 'لمتنا',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF06623), 
+          seedColor: const Color(0xFFF06623),
           primary: const Color(0xFFF06623),
-          secondary: const Color(0xFF00A896), 
+          secondary: const Color(0xFF00A896),
         ),
-        scaffoldBackgroundColor: const Color(0xFF121212), 
+        scaffoldBackgroundColor: const Color(0xFF121212),
         textTheme: const TextTheme(
           bodyLarge: TextStyle(color: Colors.white),
           bodyMedium: TextStyle(color: Colors.white70),
@@ -43,7 +42,7 @@ class HostScreen extends StatefulWidget {
 
 class _HostScreenState extends State<HostScreen> {
   String _ipAddress = "جاري التحميل...";
-  String _roomCode = "A1B2"; 
+  String _roomCode = "A1B2";
   bool _isServerRunning = false;
 
   @override
@@ -53,10 +52,14 @@ class _HostScreenState extends State<HostScreen> {
   }
 
   void _startServer() async {
-    final info = NetworkInfo();
-    String? wifiIP = await info.getWifiIP();
-    if (wifiIP != null) {
-      setState(() { _ipAddress = wifiIP; });
+    try {
+      // جلب الـ IP من النظام مباشرة بدون مكتبات خارجية
+      final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLinkLocal: true);
+      if (interfaces.isNotEmpty) {
+        setState(() { _ipAddress = interfaces.first.addresses.first.address; });
+      }
+    } catch (e) {
+      setState(() { _ipAddress = "تعذر جلب الـ IP"; });
     }
 
     final router = Router();
@@ -66,7 +69,7 @@ class _HostScreenState extends State<HostScreen> {
 
     final handler = const Pipeline().addHandler(router.call);
     await shelf_io.serve(handler, InternetAddress.anyIPv4, 8080);
-    
+
     setState(() { _isServerRunning = true; });
   }
 
