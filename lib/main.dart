@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Router; // <--- هنا حل المشكلة
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -18,13 +18,12 @@ class LamtnaApp extends StatelessWidget {
     return MaterialApp(
       title: 'لمتنا',
       theme: ThemeData(
-        fontFamily: 'Tajawal', // خط عربي
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF06623), // برتقالي الشعار
+          seedColor: const Color(0xFFF06623), 
           primary: const Color(0xFFF06623),
-          secondary: const Color(0xFF00A896), // فيروزي الشعار
+          secondary: const Color(0xFF00A896), 
         ),
-        scaffoldBackgroundColor: const Color(0xFF121212), // أسود هادئ
+        scaffoldBackgroundColor: const Color(0xFF121212), 
         textTheme: const TextTheme(
           bodyLarge: TextStyle(color: Colors.white),
           bodyMedium: TextStyle(color: Colors.white70),
@@ -44,7 +43,7 @@ class HostScreen extends StatefulWidget {
 
 class _HostScreenState extends State<HostScreen> {
   String _ipAddress = "جاري التحميل...";
-  String _roomCode = "A1B2"; // كود تجريبي
+  String _roomCode = "A1B2"; 
   bool _isServerRunning = false;
 
   @override
@@ -54,14 +53,12 @@ class _HostScreenState extends State<HostScreen> {
   }
 
   void _startServer() async {
-    // 1. جلب الـ IP الخاص بالهوت سبوت
     final info = NetworkInfo();
     String? wifiIP = await info.getWifiIP();
     if (wifiIP != null) {
       setState(() { _ipAddress = wifiIP; });
     }
 
-    // 2. تشغيل السيرفر المحلي على منفذ 8080
     final router = Router();
     router.get('/', (Request request) {
       return Response.ok('مرحباً بك في لعبة لمتنا! السيرفر يعمل.');
@@ -112,9 +109,7 @@ class _HostScreenState extends State<HostScreen> {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
               ),
-              onPressed: () {
-                // هنا بنشغل اللعبة لاحقاً
-              },
+              onPressed: () {},
               child: const Text('ابدأ اللعبة', style: TextStyle(fontSize: 20)),
             )
           ],
