@@ -16,17 +16,41 @@ jobs:
           flutter-version: '3.19.0'
           channel: 'stable'
       - run: flutter create . --project-name lamtna --org com.lamtna
-      - name: Add Internet Permissions
+      - name: Add Permissions to Main and Debug Manifests
         run: |
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          echo "=== MANIFEST CONTENT ==="
-          cat android/app/src/main/AndroidManifest.xml
-          echo "========================"
+          python3 -c '
+          import os
+          
+          # الصلاحيات المطلوبة للإنترنت والشبكة المحلية
+          perms = """
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+          """
+          
+          paths = [
+              "android/app/src/main/AndroidManifest.xml",
+              "android/app/src/debug/AndroidManifest.xml"
+          ]
+          
+          for path in paths:
+              if os.path.exists(path):
+                  with open(path, "r") as f:
+                      content = f.read()
+                  if "android.permission.INTERNET" not in content:
+                      content = content.replace("<application", perms + "    <application")
+                  if "usesCleartextTraffic" not in content:
+                      content = content.replace("<application", "<application android:usesCleartextTraffic=\"true\"")
+                  with open(path, "w") as f:
+                      f.write(content)
+                      print(f"--- Updated {path} ---")
+                      print(content)
+          '
       - run: flutter pub get
       - name: Build Debug APK
         run: flutter build apk --debug
       - name: Upload APK to Release
         uses: softprops/action-gh-release@v1
         with:
-          tag_name: v1.6
+          tag_name: v1.8
           files: build/app/outputs/flutter-apk/app-debug.apk
