@@ -3,6 +3,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:permission_handler/permission_handler.dart'; // الحزمة الجديدة
 import 'dart:io';
 
 void main() {
@@ -59,6 +60,15 @@ class _HostScreenState extends State<HostScreen> {
       _errorMessage = "";
     });
 
+    // طلب صلاحية الشبكة المحلية
+    if (Platform.isAndroid) {
+      final status = await Permission.accessLocalNetwork.request();
+      if (!status.isGranted) {
+        setState(() { _errorMessage = "تم رفض صلاحية الشبكة المحلية. يرجى السماح بها."; });
+        return;
+      }
+    }
+
     try {
       final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4, includeLinkLocal: true);
       if (interfaces.isNotEmpty) {
@@ -75,7 +85,6 @@ class _HostScreenState extends State<HostScreen> {
       });
 
       final handler = const Pipeline().addHandler(router.call);
-      // غيرنا المنفذ إلى 3000
       await shelf_io.serve(handler, InternetAddress.anyIPv4, 3000);
       
       setState(() { _isServerRunning = true; });
@@ -86,7 +95,6 @@ class _HostScreenState extends State<HostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // غيرنا المنفذ إلى 3000
     String qrData = "http://$_ipAddress:3000?room=$_roomCode";
 
     return Scaffold(
